@@ -1,0 +1,64 @@
+# syntax=docker/dockerfile:1.6
+
+ARG SERVICE_GROUP=io.recheck.uuidprotocol
+ARG SERVICE_MODULE
+ARG PROJECT_VERSION=1.0.0
+ARG MVN_ADDITIONAL_ARGS=-DskipTests
+ARG SPRING_CONFIG_NAME
+ARG CONTAINER_APP_DIR
+
+# -----------------------------------------------------------------------------
+# Stage 1: Builder
+# -----------------------------------------------------------------------------
+FROM maven:3.9.6-eclipse-temurin-17 AS builder
+
+ARG SERVICE_GROUP
+ARG SERVICE_MODULE
+ARG MVN_ADDITIONAL_ARGS
+
+WORKDIR /workspace
+
+COPY . .
+
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn --projects ${SERVICE_GROUP}:${SERVICE_MODULE} --also-make package ${MVN_ADDITIONAL_ARGS}
+
+# -----------------------------------------------------------------------------
+# Stage 2: Runtime
+# -----------------------------------------------------------------------------
+FROM eclipse-temurin:17.0.11_9-jre
+
+ARG SERVICE_MODULE
+ARG PROJECT_VERSION
+ARG SPRING_CONFIG_NAME
+ARG CONTAINER_APP_DIR
+
+ENV SPRING_CONFIG_NAME=${SPRING_CONFIG_NAME}
+
+WORKDIR ${CONTAINER_APP_DIR}
+
+COPY --from=builder /workspace/${SERVICE_MODULE}/target/${SERVICE_MODULE}-${PROJECT_VERSION}.jar ${CONTAINER_APP_DIR}/app.jar
+
+RUN cat <<'EOF' > /entrypoint.sh
+#!/bin/sh
+set -e
+
+: "${CONTAINER_APP_DIR:?CONTAINER_APP_DIR env not set}"
+: "${CONTAINER_SPRING_CONFIG_DIR:?CONTAINER_SPRING_CONFIG_DIR env not set}"
+: "${SPRING_CONFIG_NAME:?SPRING_CONFIG_NAME env not set}"
+
+SPRING_CONFIG_PATH="${CONTAINER_SPRING_CONFIG_DIR}/${SPRING_CONFIG_NAME}"
+
+if [ ! -f "$SPRING_CONFIG_PATH" ]; then
+  echo "Spring config file not found: $SPRING_CONFIG_PATH" >&2
+  exit 1
+fi
+
+echo "Starting application from $CONTAINER_APP_DIR using config $SPRING_CONFIG_PATH"
+
+exec java -jar "$CONTAINER_APP_DIR/app.jar" --spring.config.location="$SPRING_CONFIG_PATH" "$@"
+EOF
+
+RUN chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]

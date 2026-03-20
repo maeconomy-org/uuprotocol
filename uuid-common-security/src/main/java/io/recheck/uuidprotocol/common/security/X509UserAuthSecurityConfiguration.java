@@ -1,11 +1,9 @@
 package io.recheck.uuidprotocol.common.security;
 
-import io.recheck.uuidprotocol.common.yaml.YamlPropertySourceFactory;
 import io.recheck.uuidprotocol.user.auth.x509.X509ConfigurerCustom;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.PropertySource;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -20,7 +18,6 @@ import java.util.Arrays;
 @Slf4j
 @Configuration
 @EnableWebSecurity
-@PropertySource(value = {"application-security-${spring.profiles.active}.yaml"}, factory = YamlPropertySourceFactory.class)
 public class X509UserAuthSecurityConfiguration {
 
     @Bean

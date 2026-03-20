@@ -1,0 +1,28 @@
+spring:
+  ssl:
+    bundle:
+      jks:
+        uuid-keystore-server:
+          reload-on-update: true
+          key:
+            alias: ${KEYSTORE_ALIAS}
+          keystore:
+            location: ${KEYSTORE_LOCATION}
+            password: ${KEYSTORE_PASSWORD}
+        uuid-truststore-server:
+          reload-on-update: true
+          truststore:
+            location: ${TRUSTSTORE_LOCATION}
+            password: ${TRUSTSTORE_PASSWORD}
+
+security:
+  headers:
+    hsts: NONE
+
+gcp:
+  firebase:
+    service-account: ${GOOGLE_SERVICE_ACCOUNT_FILE}
+
+mongodb:
+  connectionString: "mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@${MONGO_SERVER_NAME}:${MONGO_PORT}"
+  databaseName: DEFAULT

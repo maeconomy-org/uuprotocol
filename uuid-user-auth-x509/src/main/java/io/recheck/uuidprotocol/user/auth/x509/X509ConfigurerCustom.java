@@ -1,9 +1,7 @@
 package io.recheck.uuidprotocol.user.auth.x509;
 
-import io.recheck.uuidprotocol.common.yaml.YamlPropertySourceFactory;
 import io.recheck.uuidprotocol.user.auth.x509.filter.X509AuthenticationFilterCustom;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.PropertySource;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -16,7 +14,6 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-@PropertySource(value = {"application-user-auth-x509-${spring.profiles.active}.yaml"}, factory = YamlPropertySourceFactory.class)
 public class X509ConfigurerCustom extends AbstractHttpConfigurer<X509ConfigurerCustom, HttpSecurity> {
 
     private final X509UserDetailsService x509UserDetailsService;

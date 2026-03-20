@@ -1,0 +1,30 @@
+spring:
+  config:
+    import: "file:${CONTAINER_SPRING_CONFIG_DIR}/application-parent.yaml"
+  servlet:
+    multipart:
+      max-file-size: 104857600
+      max-request-size: 104857600
+
+server:
+  port: ${NODE_NETWORK_PORT}
+  ssl:
+    bundle: "uuid-keystore-server"
+
+server-ssl-truststore-bundle: "uuid-truststore-server"
+
+logging:
+  file:
+    path: ${CONTAINER_LOGS}
+    name: uuid-node-network
+
+uufile-node-network-service:
+  server-address-property: "https://${SERVER_NAME}:${NODE_NETWORK_PORT}"
+  storage-dir-property: ${CONTAINER_FILESTORAGE}
+
+uuid-service-registrar-config:
+  server-spec:
+    base-address: "https://${SERVER_NAME}:${REGISTRAR_PORT}/"
+    ssl:
+      bundle: "uuid-keystore-server"
+      alias: "${KEYSTORE_ALIAS}"

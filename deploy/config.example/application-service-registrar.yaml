@@ -1,0 +1,15 @@
+spring:
+  config:
+    import: "file:${CONTAINER_SPRING_CONFIG_DIR}/application-parent.yaml"
+
+server:
+  port: ${REGISTRAR_PORT}
+  ssl:
+    bundle: "uuid-keystore-server"
+
+server-ssl-truststore-bundle: "uuid-truststore-server"
+
+logging:
+  file:
+    path: ${CONTAINER_LOGS}
+    name: uuid-registrar

@@ -1,0 +1,63 @@
+name: ${COMPOSE_PROJECT_NAME}
+
+services:
+
+  mongodb:
+    container_name: ${COMPOSE_PROJECT_NAME}-mongodb
+    image: mongo
+    ports:
+      - "${MONGO_PORT}:27017"
+    volumes:
+      - ${HOST_MONGODB_DB:?HOST_MONGODB_DB not set}:/data/db
+    networks:
+      - default_net
+
+  uuid-service-registrar:
+    container_name: ${COMPOSE_PROJECT_NAME}-uuid-service-registrar
+    image: ${COMPOSE_PROJECT_NAME}/uuid-service-registrar:1.0.0
+    build:
+      context: ./../
+      dockerfile: deploy/Dockerfile.service
+      args:
+        SERVICE_MODULE: uuid-service-registrar
+        PROJECT_VERSION: 1.0.0
+        SPRING_CONFIG_NAME: application-uuid-service-registrar.yaml
+        CONTAINER_APP_DIR: ${CONTAINER_APP_DIR}
+    env_file:
+      - ${COMPOSE_ENV_FILE}
+    ports:
+      - "${REGISTRAR_PORT}:${REGISTRAR_PORT}"
+    volumes:
+      - ${HOST_SPRING_CONFIG_DIR:?HOST_SPRING_CONFIG_DIR not set}:${CONTAINER_SPRING_CONFIG_DIR}
+      - ${HOST_LOGS:?HOST_LOGS not set}:${CONTAINER_LOGS}
+      - ${HOST_KEYSTORE:?HOST_KEYSTORE not set}:${CONTAINER_KEYSTORE}:ro
+    networks:
+      - default_net
+
+  uuid-service-node-network:
+    container_name: ${COMPOSE_PROJECT_NAME}-uuid-service-node-network
+    image: ${COMPOSE_PROJECT_NAME}/uuid-service-node-network:1.0.0
+    build:
+      context: ./../
+      dockerfile: deploy/Dockerfile.service
+      args:
+        SERVICE_MODULE: uuid-service-node-network
+        PROJECT_VERSION: 1.0.0
+        SPRING_CONFIG_NAME: application-uuid-service-node-network.yaml
+        CONTAINER_APP_DIR: ${CONTAINER_APP_DIR}
+    env_file:
+      - ${COMPOSE_ENV_FILE}
+    ports:
+      - "${NODE_NETWORK_PORT}:${NODE_NETWORK_PORT}"
+    volumes:
+      - ${HOST_SPRING_CONFIG_DIR:?HOST_SPRING_CONFIG_DIR not set}:${CONTAINER_SPRING_CONFIG_DIR}
+      - ${HOST_LOGS:?HOST_LOGS not set}:${CONTAINER_LOGS}
+      - ${HOST_KEYSTORE:?HOST_KEYSTORE not set}:${CONTAINER_KEYSTORE}:ro
+      - ${HOST_FILESTORAGE:?HOST_FILESTORAGE not set}:${CONTAINER_FILESTORAGE}
+    networks:
+      - default_net
+
+networks:
+  default_net:
+    name: ${COMPOSE_NETWORK_NAME}
+    driver: bridge
